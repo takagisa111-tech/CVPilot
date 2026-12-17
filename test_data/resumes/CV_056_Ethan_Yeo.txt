@@ -1,0 +1,18 @@
+Ethan Yeo
+Email: ethan.yeo56@gmail.com | Mobile: +65 9948 5055 | Singapore
+SUMMARY
+Detail-oriented analyst interested in data-driven decision making.
+WORK EXPERIENCE
+Research Assistant, PSA International (Oct 2025 - Present)
+- Used experiment design to analyse weekly business data.
+- Used pandas and NumPy to analyse weekly business data.
+Data Intern, DBS Bank (Aug 2024 - Aug 2025)
+- Used PowerBI to analyse weekly business data.
+- Used pandas and NumPy to analyse weekly business data.
+Business Analyst, PSA International (Jun 2023 - Jul 2024)
+- Used scikit-learn to analyse weekly business data.
+- Used Power BI to analyse weekly business data.
+EDUCATION
+MSc in Data Science, Nanyang Technological University (2019 - 2022)
+SKILLS
+PowerBI, experiment design, Python3, stakeholder management, Figma, scikit-learn, SAP

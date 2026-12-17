@@ -1,0 +1,20 @@
+Rachel Tan
+Email: rachel.tan@gmail.com | Mobile: +65 9123 4567
+
+Education
+Bachelor of Science in Statistics, National University of Singapore (2021 - 2025)
+
+Work Experience
+Data Analyst, Shopee Singapore (Jul 2025 - Present)
+- Own the weekly marketing dashboard in Tableau used by 20 campaign managers
+- Write SQL on BigQuery to build customer acquisition and retention tables
+- Analysed 6 A/B tests on push notifications; presented results to the marketing lead
+
+Data Analytics Intern, Lazada (May 2024 - Aug 2024)
+- Built a customer segmentation with k-means in Python (pandas, scikit-learn)
+- Cleaned 2 million transaction records with SQL and pandas
+
+Projects
+Churn prediction for a telco dataset (course project, 2024) - logistic regression in Python
+
+Skills: SQL, Python, Tableau, Excel, A/B testing, statistics

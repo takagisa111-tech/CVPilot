@@ -1,0 +1,22 @@
+Job Description - Data Analyst (Customer Insights), Singapore
+
+About the role
+You will turn customer and transaction data into insights for the marketing and product teams.
+
+Responsibilities
+- Build and maintain dashboards that track customer acquisition, retention and campaign performance
+- Write SQL queries to extract and clean data from the data warehouse
+- Design and analyse A/B tests for marketing campaigns and present the results to stakeholders
+- Segment customers and recommend actions based on the analysis
+
+Requirements
+- Bachelor's degree in a quantitative field
+- At least 1 year of hands-on experience with SQL on real business data
+- Proficiency in Python (pandas) for data analysis
+- Experience building dashboards in Tableau or Power BI
+- Ability to explain findings clearly to non-technical audiences
+
+Nice to have
+- Experience with A/B testing or experiment design
+- Marketing or e-commerce analytics experience
+- Basic machine learning (e.g. clustering for segmentation)

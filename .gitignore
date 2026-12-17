@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+~$*
+# generated output and local settings (API keys live in ~/.cvpilot, never here)
+CVPilot_output/
+
+*.log

@@ -1,0 +1,17 @@
+Marcus Lim
+Email: marcus.lim@outlook.com | Mobile: +65 8234 5678
+
+Summary
+Motivated graduate. Skills: SQL, Python, pandas, Tableau, Power BI, Excel, Machine Learning,
+A/B Testing, Statistics, Communication, stakeholder management.
+
+Education
+Bachelor of Business Administration, Singapore Management University (2021 - 2025)
+
+Work Experience
+Retail Sales Associate, Uniqlo (Jan 2022 - Dec 2024), part-time
+- Served customers and handled the cash register
+- Arranged store displays
+
+Projects
+Class assignment: made one bar chart in Excel about sales (2023)

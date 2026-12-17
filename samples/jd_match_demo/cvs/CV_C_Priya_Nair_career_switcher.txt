@@ -1,0 +1,18 @@
+PRIYA NAIR
+Email: priya.nair@yahoo.com.sg  |  Tel: 9345 6789
+
+Professional Experience
+Marketing Executive, Grab (Mar 2021 - Feb 2024)
+- Planned and ran email campaigns for 1M+ users; ran split tests on subject lines and offers
+- Pulled campaign numbers from internal reports and presented monthly results to managers
+- Worked with the data team to define customer segments for targeting
+
+Data Analytics Projects (self-study, 2024 - Present)
+- Google Data Analytics Certificate: SQL exercises on public datasets
+- Built a Power BI dashboard for an online retail dataset (Kaggle)
+- Python (pandas) notebook analysing e-commerce returns
+
+Education
+Bachelor of Arts (Communications), Nanyang Technological University (2016 - 2020)
+
+Skills: Power BI, SQL (basic), Python (basic), Excel, presentation

@@ -1,0 +1,12 @@
+Zhi Hao Ho
+Email: zhi.ho15@yahoo.com.sg | Mobile: +65 9126 2496 | Singapore
+SUMMARY
+Analytical professional who turns data into clear business recommendations.
+WORK EXPERIENCE
+Data Analyst, Shopee (Feb 2024 - Present)
+- Used hypothesis testing to analyse weekly business data.
+- Used presentation to analyse weekly business data.
+EDUCATION
+Diploma in Business Information Technology, Singapore Polytechnic (2020 - 2023)
+SKILLS
+C++, presentation, regression, pivot table, scikit-learn, Power BI, Tableau
