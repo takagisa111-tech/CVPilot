@@ -16,6 +16,15 @@ from .theme import C, F, px
 from .widgets import Button, Callout, Card, PathPicker, Switch, WrapLabel, field_label
 
 
+def _short(path):
+    """~/... instead of the full home path."""
+    from pathlib import Path
+    try:
+        return "~/" + str(Path(path).relative_to(Path.home()))
+    except ValueError:
+        return str(path)
+
+
 class SettingsPanel(BasePanel):
     key, title, icon = "settings", "Settings", "⚙"
     nav_group = "system"
@@ -121,13 +130,11 @@ class SettingsPanel(BasePanel):
             tk.Label(kg, text=what, font=F["small"], fg=C["text2"], bg=C["surface"]).grid(
                 row=i, column=1, sticky="w", padx=(px(12), 0))
 
-        # ---------- save
-        bar = tk.Frame(self.body, bg=C["bg"])
-        bar.pack(fill="x", pady=(px(18), 0))
-        Button(bar, "Save settings", self.save, kind="primary").pack(side="left")
-        self.saved = tk.Label(bar, text=f"Stored only on this computer:  {SETTINGS_PATH}", font=F["small"],
-                              fg=C["muted"], bg=C["bg"])
-        self.saved.pack(side="left", padx=px(14))
+        # ---------- save: in the page header, so it is always visible
+        self.saved = tk.Label(self.header_actions, text=f"Stored only on this computer  ·  {_short(SETTINGS_PATH)}",
+                              font=F["small"], fg=C["muted"], bg=C["bg"])
+        self.saved.pack(side="left", padx=(0, px(14)))
+        Button(self.header_actions, "Save settings", self.save, kind="primary").pack(side="left")
 
     def _toggle_key(self):
         self.show_key.set(not self.show_key.get())
@@ -163,8 +170,8 @@ class SettingsPanel(BasePanel):
         self.app.log("Settings saved", "ok")
         self.app.toast_msg("Settings saved", "ok")
         self.saved.configure(text="✓  Saved", fg=C["shortlist"])
-        self.after(2500, lambda: self.saved.configure(text=f"Stored only on this computer:  {SETTINGS_PATH}",
-                                                      fg=C["muted"]))
+        self.after(2500, lambda: self.saved.configure(
+            text=f"Stored only on this computer  ·  {_short(SETTINGS_PATH)}", fg=C["muted"]))
 
     def test(self):
         ai_settings = dict(self._collect()["ai"])

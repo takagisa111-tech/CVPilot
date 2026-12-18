@@ -292,7 +292,9 @@ class App(tk.Tk):
 
     def _paint_status_dot(self):
         self.status_dot.delete("all")
-        color = C["accent"] if self.busy else C["shortlist"]
+        level = getattr(self, "_status_level", "info")
+        color = (C["accent"] if self.busy else C["reject"] if level == "error"
+                 else C["review"] if level in ("warn", "warning") else C["shortlist"])
         self.status_dot.create_oval(1, 1, px(9), px(9), fill=color, width=0)
 
     def show(self, key):
@@ -334,11 +336,14 @@ class App(tk.Tk):
 
     def log(self, msg, level="info"):
         self._logs.append((msg, level))
-        self.set_status(msg)
+        self.set_status(msg, level)
         self.notify("log", msg=msg, level=level)
 
-    def set_status(self, msg):
+    def set_status(self, msg, level="info"):
+        """Status bar line; the dot turns amber for warnings and red for errors."""
         self.status_text.configure(text=msg)
+        self._status_level = level
+        self._paint_status_dot()
 
     def save_settings(self):
         s = self.data.settings

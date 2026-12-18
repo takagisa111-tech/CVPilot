@@ -291,8 +291,14 @@ class Button(tk.Canvas):
         if self._disabled:
             if self.kind == "primary":
                 fill, fg = C["disabled"], "#FFFFFF"
+            elif self.kind == "soft":
+                # neutral, so a disabled "View results" never looks like an enabled "Next" button
+                fill, fg = C["surface_alt"], C["disabled_text"]
+                border = C["border"]
             else:
-                fg = C["muted"]
+                fg = C["disabled_text"]
+                if border:
+                    border = C["border"]
             hover_fill = fill
         bg = hover_fill if (self._hover and hover_fill) else fill
         if self._pressed and self.kind == "primary" and not self._disabled:
@@ -601,6 +607,47 @@ def photo_image(root, png_path, size, ring=None, ring_width=0, bg=None):
     return _PHOTOS[key]
 
 
+def initials_of(name):
+    """'Chloe Tan' -> 'CT'; Chinese names -> the family name character."""
+    parts = [p for p in str(name or "").split() if p]
+    if parts and all("一" <= ch <= "鿿" for ch in parts[0]):
+        return parts[0][:1]
+    return "".join(p[0] for p in parts[:2]).upper() or "?"
+
+
+_INITIALS = {}
+
+
+def initials_image(root, initials, size, ring, fill, fg):
+    """Round initials badge with a coloured ring, same footprint as a table photo (cached).
+    Drawn with Pillow at 3x and scaled down, so the circle edge is smooth."""
+    key = (initials, size, ring, fill, fg)
+    if key not in _INITIALS:
+        import base64
+        import io
+
+        from PIL import Image, ImageDraw, ImageFont
+
+        k = 3
+        big = size * k
+        img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rw = max(2, px(2)) * k
+        d.ellipse((0, 0, big - 1, big - 1), fill=ring)
+        d.ellipse((rw, rw, big - 1 - rw, big - 1 - rw), fill=fill)
+        font_path = Path(__file__).resolve().parent.parent / "fonts" / "Nunito-Bold.ttf"
+        try:
+            font = ImageFont.truetype(str(font_path), int(big * 0.36))
+        except OSError:
+            font = ImageFont.load_default()
+        d.text((big / 2, big / 2 + k), initials, font=font, fill=fg, anchor="mm")
+        img = img.resize((size, size), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, "PNG")
+        _INITIALS[key] = tk.PhotoImage(master=root, data=base64.b64encode(buf.getvalue()))
+    return _INITIALS[key]
+
+
 class Avatar(tk.Canvas):
     """Round avatar: the CV photo when there is one, else initials."""
 
@@ -609,7 +656,7 @@ class Avatar(tk.Canvas):
         super().__init__(parent, width=self.size, height=self.size, bg=bg_of(parent), highlightthickness=0)
         self._img = None
 
-    def set(self, name, color=None, photo=None):
+    def set(self, name, color=None, photo=None, fg=None):
         self.delete("all")
         if photo:
             try:
@@ -618,13 +665,9 @@ class Avatar(tk.Canvas):
                 return
             except Exception:
                 pass  # unreadable image: fall back to initials
-        parts = [p for p in str(name or "").split() if p]
-        if parts and all("一" <= ch <= "鿿" for ch in parts[0]):
-            initials = parts[0][:1]
-        else:
-            initials = "".join(p[0] for p in parts[:2]).upper() or "?"
+        initials = initials_of(name) if name != "?" else "?"
         self.create_oval(1, 1, self.size - 1, self.size - 1, fill=color or C["accent_soft"], outline="")
-        self.create_text(self.size / 2, self.size / 2, text=initials, font=F["body_bold"], fill=C["accent_hover"])
+        self.create_text(self.size / 2, self.size / 2, text=initials, font=F["body_bold"], fill=fg or C["accent_hover"])
 
 
 class Chips(tk.Frame):

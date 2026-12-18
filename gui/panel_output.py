@@ -41,8 +41,8 @@ class OutputPanel(BasePanel):
         self.xlsx_var = tk.StringVar(value=self.data.excel_path)
         row = tk.Frame(src.body, bg=C["surface"])
         row.pack(fill="x")
-        Button(row, "Open in Excel", lambda: open_path(self.xlsx_var.get()), kind="ghost").pack(
-            side="right", padx=(px(10), 0))
+        self.xlsx_open = Button(row, "Open in Excel", lambda: open_path(self.xlsx_var.get()), kind="ghost")
+        self.xlsx_open.pack(side="right", padx=(px(10), 0))
         PathPicker(row, None, self.xlsx_var, kind="file", filetypes=[("Excel", "*.xlsx")],
                    on_change=lambda v: self._preview()).pack(side="left", fill="x", expand=True)
 
@@ -142,13 +142,17 @@ class OutputPanel(BasePanel):
         self.preview_warn.pack_forget()
         path = self.xlsx_var.get().strip()
         if not path or not Path(path).exists():
-            self.preview_text.configure(text="Choose the Excel saved after screening.", fg=C["muted"])
+            self.preview_text.configure(text="Run the screening first, or choose the Excel saved after screening.",
+                                        fg=C["muted"])
+            self._set_ready(False)
             return
         try:
             df = read_candidates(path)
         except Exception as exc:  # open in Excel, wrong file, …
             self.preview_text.configure(text=f"Could not read this file ({type(exc).__name__}).", fg=C["reject"])
+            self._set_ready(False)
             return
+        self._set_ready(True)
         hr = df["hr_decision"].astype(str).str.strip().str.title()
         filled = int(hr.isin(["Invite", "Reject", "Hold"]).sum())
         auto = df["status"].map({"Shortlist": "Invite", "Reject": "Reject"}).fillna("Hold")
@@ -169,6 +173,13 @@ class OutputPanel(BasePanel):
         if warnings:
             self.preview_warn.set("\n".join(warnings))
             self.preview_warn.pack(fill="x", pady=(px(12), 0))
+
+    def _set_ready(self, ok):
+        """Generate buttons only work once there is a readable candidates Excel."""
+        if self.app.busy:
+            return
+        for btn in (self.letters_btn, self.report_btn, self.xlsx_open):
+            btn.state(["!disabled" if ok else "disabled"])
 
     def _refresh_months(self):
         months = self.data.batch_months

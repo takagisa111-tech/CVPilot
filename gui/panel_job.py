@@ -35,17 +35,17 @@ class JobPanel(BasePanel):
         PathPicker(b, "Config file", self.cfg_var, kind="file", filetypes=[("Excel", "*.xlsx")],
                    on_change=lambda v: self.load_config()).pack(fill="x")
         row = tk.Frame(b, bg=C["surface"])
-        row.pack(fill="x", pady=(px(10), px(16)))
+        row.pack(fill="x", pady=(px(10), px(12)))
         Button(row, "Reload", self.load_config, small=True).pack(side="left")
         Button(row, "Open in Excel", lambda: open_path(self.cfg_var.get()), kind="ghost", small=True).pack(
             side="left", padx=px(6))
         Button(row, "New template…", self.new_template, kind="ghost", small=True).pack(side="left")
 
-        facts = tk.Frame(b, bg=C["surface_alt"], padx=px(16), pady=px(12))
-        facts.pack(fill="x", pady=(0, px(16)))
+        facts = tk.Frame(b, bg=C["surface_alt"], padx=px(16), pady=px(8))
+        facts.pack(fill="x", pady=(0, px(12)))
         self.fact_labels = {}
-        items = [("job_title", "Job title"), ("min_years", "Min. experience"), ("min_education", "Min. education"),
-                 ("thresholds", "Shortlist / Reject"), ("weights", "Weights · skills / exp / edu")]
+        # thresholds and weights are drawn on the right ("How candidates are scored"), so not repeated here
+        items = [("job_title", "Job title"), ("min_years", "Min. experience"), ("min_education", "Min. education")]
         for i, (key, label) in enumerate(items):
             cell = tk.Frame(facts, bg=C["surface_alt"])
             cell.grid(row=i // 3, column=i % 3, sticky="w", padx=(0, px(26)), pady=px(4))
@@ -60,7 +60,8 @@ class JobPanel(BasePanel):
         cols = ("weight", "required", "synonyms")
         tree_frame = tk.Frame(b, bg=C["border"], padx=1, pady=1)
         tree_frame.pack(fill="both", expand=True)
-        self.skills = ttk.Treeview(tree_frame, columns=cols, show="tree headings", height=5)
+        self.skills = ttk.Treeview(tree_frame, columns=cols, show="tree headings", height=6,
+                                   style="Compact.Treeview")
         self.skills.heading("#0", text="Skill", anchor="w")
         self.skills.column("#0", width=max(px(150), text_width("Machine Learning") + px(40)), stretch=False)
         for col, sample, anchor in (("weight", "●●●●○", "center"), ("required", "✓ Required", "center")):
@@ -75,6 +76,8 @@ class JobPanel(BasePanel):
         self.skills.configure(yscrollcommand=sb.set)
         self.skills.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
+        self._skills_w = 0
+        self.skills.bind("<Configure>", self._skills_resized)
         self.skills_empty = tk.Label(tree_frame, text="No job configuration loaded yet.\n"
                                                       "Choose a config file, or create one with New template…",
                                      font=F["small"], fg=C["muted"], bg=C["surface"], justify="center")
@@ -141,13 +144,26 @@ class JobPanel(BasePanel):
         f["job_title"].configure(text=cfg.job_title)
         f["min_years"].configure(text=f"{cfg.min_years:g} years")
         f["min_education"].configure(text=cfg.min_education)
-        f["thresholds"].configure(text=f"≥ {cfg.shortlist_threshold:g}  /  < {cfg.reject_threshold:g}")
-        f["weights"].configure(text=f"{cfg.weight_skills:.0%} / {cfg.weight_experience:.0%} / "
-                                    f"{cfg.weight_education:.0%}")
-        self.skills.delete(*self.skills.get_children())
         self.skills_empty.place_forget()
-        self.update_idletasks()
-        syn_w = max(self.skills.column("synonyms", "width"), px(200)) - px(16)
+        self._cfg_shown = cfg
+        # show every skill (up to 12) without scrolling – HR should see the whole list at a glance
+        self.skills.configure(height=max(4, min(len(cfg.skills), 12)))
+        self._fill_skills()
+
+    def _skills_resized(self, event):
+        if abs(event.width - self._skills_w) > 4:
+            self._skills_w = event.width
+            self._fill_skills()
+
+    def _fill_skills(self, _event=None):
+        """(Re)fill the skill rows; synonyms are shortened to the column's real width, so they never clip."""
+        cfg = getattr(self, "_cfg_shown", None)
+        if cfg is None:
+            return
+        self.skills.delete(*self.skills.get_children())
+        used = sum(self.skills.column(c, "width") for c in ("#0", "weight", "required"))
+        tree_w = self.skills.winfo_width() if self.skills.winfo_width() > 1 else used + px(260)
+        syn_w = max(tree_w - used, px(120)) - px(24)
         top_w = max([int(round(x.weight)) for x in cfg.skills] + [1])
         for i, s in enumerate(cfg.skills):
             tags = (("req",) if s.required else ()) + (("odd",) if i % 2 else ())

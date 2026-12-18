@@ -20,7 +20,8 @@ from core.schema import EDU_LEVELS
 from .base import BasePanel, preview
 from .theme import C, F, STATUS_BG, STATUS_COLORS, px, text_width
 from .widgets import (Avatar, Badge, Button, Callout, Card, Chips, ScoreBar, ScoreRing, ScrollFrame, Segmented,
-                      Switch, WrapLabel, call_supported, field_label, open_path, photo_image, status_dot)
+                      Switch, WrapLabel, call_supported, field_label, initials_image, initials_of, open_path,
+                      photo_image, status_dot)
 
 # (key, heading, sample text that must fit, anchor). Widths are measured with the real font, so
 # 125-200 % screens never cut a header or a value. "name" takes whatever width is left.
@@ -210,7 +211,7 @@ class ResultsPanel(BasePanel):
                                justify="left", wraplength=px(160))
         self.d_name.pack(fill="x")
         self.d_meta = tk.Label(who, text="", font=F["small"], fg=C["muted"], bg=C["surface"], anchor="w",
-                               justify="left", wraplength=px(150))
+                               justify="left", wraplength=px(190))
         self.d_meta.pack(fill="x", pady=(px(2), px(6)))
         self.d_badge = Badge(who)
         self.d_badge.pack(anchor="w")
@@ -430,15 +431,19 @@ class ResultsPanel(BasePanel):
         return self._photos.get(str(row["file_name"]))
 
     def _row_image(self, row, blind):
-        """Small round CV photo with a status-coloured ring; a plain status dot without a photo."""
+        """Round CV photo, or the candidate's initials, inside a status-coloured ring.
+        Blind mode shows only a status dot (initials would give the name away)."""
         color = STATUS_COLORS.get(row["status"], C["muted"])
-        photo = None if blind else self._photo_path(row)
+        if blind:
+            return status_dot(self, color, box=self.thumb)
+        photo = self._photo_path(row)
         if photo:
             try:
                 return photo_image(self, photo, self.thumb, ring=color, ring_width=max(2, px(2)))
             except Exception:
                 pass
-        return status_dot(self, color, box=self.thumb)
+        return initials_image(self, initials_of(display_name(row).rstrip("*")), self.thumb, ring=color,
+                              fill=STATUS_BG.get(row["status"], C["surface_alt"]), fg=color)
 
     def _load_photos(self):
         """Look for photos in the CVs in a background thread, then add them to the table."""
@@ -491,7 +496,7 @@ class ResultsPanel(BasePanel):
         match = [label for label, val in SORT_CHOICES.items() if val == self._sort]
         if self._sort in (("rank", False), ("total_score", True)):
             match = ["Best match (score)"]
-        self.sort_var.set(match[0] if match else "Custom (column heading)")
+        self.sort_var.set(match[0] if match else "Custom order")
         self.refresh()
         self._scroll_top()
 
@@ -526,13 +531,14 @@ class ResultsPanel(BasePanel):
         real_name = str(row.get("name") or "") or name_from_filename(str(row.get("file_name") or ""))
         status = row["status"]
         self.d_avatar.set("?" if blind else display_name(row).rstrip("*"),
+                          color=STATUS_BG.get(status, C["accent_soft"]), fg=STATUS_COLORS.get(status),
                           photo=None if blind else self._photo_path(row))
         self.d_name.configure(text=display_name(row, blind))
         years = row["years_experience"]
         years_txt = "experience unknown" if years is None or years != years or years == "" else \
             f"{float(years):.1f} yrs"
-        self.d_meta.configure(text=f"{row['candidate_id']}  ·  #{int(row['rank'])}  ·  {row['education_level']}"
-                                   f"  ·  {years_txt}")
+        self.d_meta.configure(text=f"{row['candidate_id']}  ·  Rank #{int(row['rank'])}\n"
+                                   f"{row['education_level']}  ·  {years_txt}")
         self.d_badge.set(status, STATUS_COLORS.get(status, C["muted"]), STATUS_BG.get(status, C["surface_alt"]))
         self.d_ring.set(row["total_score"], STATUS_COLORS.get(status))
         for key, bar in self.bars.items():

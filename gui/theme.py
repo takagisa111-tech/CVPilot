@@ -34,6 +34,7 @@ C = {
     "accent_soft": "#F6E4DB",
     "accent_tint": "#FCF4F0",
     "disabled": "#E2D9CC",
+    "disabled_text": "#B3AB9F",
     # status
     "shortlist": "#5B7A2E", "shortlist_bg": "#EAF0DC",
     "review": "#B57A1E", "review_bg": "#FBF0D9",
@@ -180,6 +181,9 @@ def apply_theme(root):
                  lightcolor=C["surface"], darkcolor=C["surface"])
     st.map("Treeview", background=[("selected", C["accent_soft"])], foreground=[("selected", C["text"])])
     st.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])  # no outer border
+    # compact variant for small reference tables (the Job page's skill list)
+    st.configure("Compact.Treeview", rowheight=max(px(30), int(line_height("body") * 1.55)))
+    st.layout("Compact.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
     st.configure("Treeview.Heading", background=C["surface"], foreground=C["muted"], relief="flat",
                  font=F["tiny_bold"], padding=(px(10), px(9)), bordercolor=C["border"],
                  lightcolor=C["surface"], darkcolor=C["border"])

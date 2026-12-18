@@ -253,7 +253,8 @@ python -m core.jd_match --cvs samples/jd_match_demo/cvs --jd samples/jd_match_de
 
 - **Photos** – if a Word or PDF CV contains a headshot, the app finds it (the most photo-like
   embedded picture: roughly square or portrait, not tiny) and shows it in the table, the
-  detail panel and the report. CVs without a photo show initials.
+  detail panel and the report. CVs without a photo show the candidate's initials; in the table
+  the ring around the photo or initials has the status colour (green / amber / red).
 - **Blind mode** (Results page or Settings) hides names, photos, email, phone and file names
   on screen, in the exported Excel and in the report. AI comments are rewritten to say
   "the candidate". Use it to reduce bias in the first screening round.
