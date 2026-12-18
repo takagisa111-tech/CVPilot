@@ -45,7 +45,9 @@ def extract_text(path) -> str:
             import pdfplumber
 
             with pdfplumber.open(str(path)) as pdf:
-                text = "\n".join((page.extract_text() or "") for page in pdf.pages)
+                # x_tolerance 1.5 (default 3): tightly kerned PDFs otherwise glue words
+                # together ("MScBusiness", "WORKEXPERIENCE") and fields go missing
+                text = "\n".join((page.extract_text(x_tolerance=1.5) or "") for page in pdf.pages)
         elif ext == ".txt":
             raw = path.read_bytes()
             for enc in ("utf-8", "gbk", "latin-1"):  # gbk: Chinese Windows files
@@ -127,7 +129,8 @@ HEADING_EXP = re.compile(
 HEADING_EDU = re.compile(r"^(?:education|academic|qualifications?)\b|^教育(?:背景|经历)", re.I)
 HEADING_OTHER = re.compile(
     r"^(?:skills?|technical skills|projects?|certifications?|languages?|summary|profile|objective|interests"
-    r"|awards|achievements|activities|leadership|references|publications)\b|^(?:项目|技能|证书|自我评价|获奖)", re.I)
+    r"|awards|achievements|activities|leadership|references|publications"
+    r"|extra[\s-]?curriculars?|co[\s-]?curriculars?|volunteer(?:ing)?|competitions?)\b|^(?:项目|技能|证书|自我评价|获奖|课外活动)", re.I)
 NAME_STOPWORDS = {
     "resume", "curriculum", "vitae", "cv", "profile", "summary", "contact", "page", "personal", "details",
     "information", "objective", "experience", "education", "skills", "address",
@@ -142,7 +145,11 @@ def _clean_name_candidate(line: str) -> str:
     if m:
         line = m.group(1)
     line = line.split("|")[0].strip()
-    return TRAILING_ID_RE.sub("", line).strip(" ,;:-–")
+    line = TRAILING_ID_RE.sub("", line).strip(" ,;:-–")
+    # 'Wei, Chen' / 'Tan, Marcus' -> drop the comma, keep the order as written
+    if re.fullmatch(r"[A-Za-z][A-Za-z'.\-]*\s*,\s*[A-Za-z][A-Za-z'.\- ]*", line):
+        line = re.sub(r"\s*,\s*", " ", line)
+    return line
 
 
 def _looks_like_name(line: str) -> bool:
@@ -176,7 +183,7 @@ def _find_name(text: str) -> str:
     return ""
 
 
-FILE_NOISE_RE = re.compile(r"(?i)(?<![a-z])(cv|resume|curriculum|vitae|final|updated|copy|draft|v\d+)(?![a-z])"
+FILE_NOISE_RE = re.compile(r"(?i)(?<![a-z])(cv|resume|curriculum|vitae|final|updated|copy|draft|english|chinese|v\d+)(?![a-z])"
                            r"|个人简历|求职简历|简历|履历|中文|英文|最终版|最新版")
 
 
