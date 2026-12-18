@@ -42,6 +42,9 @@ Analytics, Nanyang Technological University).*
 
 ## Quick start
 
+**Download:** get the latest ZIP from the [Releases page](https://github.com/takagisa111-tech/CVPilot/releases/latest)
+(no Git needed), unzip it and follow the steps below from `cd CVPilot`.
+
 Requirements: **Python 3.10 or newer** with tkinter (included in the python.org installers;
 with Homebrew on macOS: `brew install python-tk`).
 
@@ -268,6 +271,8 @@ python -m core.jd_match --cvs samples/jd_match_demo/cvs --jd samples/jd_match_de
 ## Outputs
 
 All files go to the output folder (Settings; default `~/CVPilot_output`).
+Real examples made from the sample data are in [`examples/`](examples): the candidates Excel,
+42 Word letters and the 7-slide report.
 
 **Excel – `candidates_YYYYMMDD_HHMMSS.xlsx`**
 
@@ -379,6 +384,8 @@ python tools/generate_test_data.py --n 120 --out my_test --seed 7
 | `gui/base.py`, `gui/theme.py`, `gui/widgets.py`, `gui/fonts.py` | App shell, design system, components, bundled font |
 | `gui/panel_*.py` | One file per page |
 | `tools/generate_test_data.py` | Builds `test_data/` |
+| `test_data/` | Sample input: 60 CVs + 2 broken files, job config, job description, ground truth |
+| `examples/` | Sample output made from `test_data/`: Excel, letters, report |
 | `tests/` | Unit tests and a GUI smoke test |
 | `docs/` | Developer notes and screenshots |
 
