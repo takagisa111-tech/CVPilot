@@ -493,10 +493,17 @@ class ResultsPanel(BasePanel):
             match = ["Best match (score)"]
         self.sort_var.set(match[0] if match else "Custom (column heading)")
         self.refresh()
+        self._scroll_top()
 
     def _sort_choice(self):
         self._sort = SORT_CHOICES.get(self.sort_var.get(), ("rank", False))
         self.refresh()
+        self._scroll_top()
+
+    def _scroll_top(self):
+        """A new order starts at the top of the list, not where the old one was scrolled to."""
+        if self.tree is not None:
+            self.tree.yview_moveto(0)
 
     # ---------------------------------------------------------------- detail
     def _selected(self):
