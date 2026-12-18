@@ -281,7 +281,10 @@ class ResultsPanel(BasePanel):
             self._show_detail()
 
     def on_show(self):
-        self.refresh()
+        # the table is already up to date (results/settings events refresh it); rebuilding it
+        # on every visit made switching to this page slow with many candidates
+        if getattr(self, "_shown_df", None) is not self.data.df:
+            self.refresh()
 
     def _blind_changed(self):
         self.data.settings["blind_mode"] = self.blind_var.get()
@@ -378,6 +381,7 @@ class ResultsPanel(BasePanel):
     def refresh(self):
         if self.tree is None:  # called while the page is still being built
             return
+        self._shown_df = self.data.df
         df = self._filtered()
         prev = self._selected()
         prev_id = prev["candidate_id"] if prev is not None else None

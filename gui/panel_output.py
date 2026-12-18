@@ -65,7 +65,7 @@ class OutputPanel(BasePanel):
         field_label(prev, "In this file").pack(side="left")
         self.preview_text = tk.Label(prev, text="", font=F["small"], fg=C["text2"], bg=C["surface"], anchor="w")
         self.preview_text.pack(side="left", padx=(px(12), 0))
-        Button(prev, "Refresh", self._preview, kind="link", small=True).pack(side="right")
+        Button(prev, "Refresh", lambda: self._preview(force=True), kind="link", small=True).pack(side="right")
         self.preview_warn = Callout(src.body, "CHECK BEFORE SENDING", "warn")
 
         cards = tk.Frame(self.body, bg=C["bg"])
@@ -137,10 +137,19 @@ class OutputPanel(BasePanel):
         self._refresh_months()
         self._preview()  # HR may have edited the file in Excel meanwhile
 
-    def _preview(self):
-        """Count HR decisions in the reviewed Excel and warn about problems before letters go out."""
-        self.preview_warn.pack_forget()
+    def _preview(self, force=False):
+        """Count HR decisions in the reviewed Excel and warn about problems before letters go out.
+        The file is only read again when it changed (or on Refresh), so opening the page stays quick."""
         path = self.xlsx_var.get().strip()
+        try:
+            st = Path(path).stat() if path else None
+            stamp = (path, st.st_mtime, st.st_size) if st else (path,)
+        except OSError:
+            stamp = (path,)
+        if not force and stamp == getattr(self, "_preview_stamp", None):
+            return
+        self._preview_stamp = stamp
+        self.preview_warn.pack_forget()
         if not path or not Path(path).exists():
             self.preview_text.configure(text="Run the screening first, or choose the Excel saved after screening.",
                                         fg=C["muted"])

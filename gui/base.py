@@ -246,8 +246,13 @@ class App(tk.Tk):
         tk.Label(side, text="WORKFLOW", font=F["tiny_bold"], fg=C["sidebar_muted"], bg=C["sidebar"],
                  anchor="w").pack(fill="x", padx=px(24), pady=(px(8), px(6)))
         system_items = []
+        # every page sits in the same grid cell and is laid out once; switching pages only raises
+        # one to the front (see show) – no unpack/repack, so the window never shows a blank page
+        self.content.rowconfigure(0, weight=1)
+        self.content.columnconfigure(0, weight=1)
         for cls in panels:
             panel = cls(self.content, self)
+            panel.grid(row=0, column=0, sticky="nsew")
             self.panels[cls.key] = panel
             pos = workflow.index(cls) if cls in workflow else -1
             if 0 <= pos < len(workflow) - 1:
@@ -299,11 +304,14 @@ class App(tk.Tk):
 
     def show(self, key):
         self.current = key
-        for k, panel in self.panels.items():
-            panel.pack_forget()
+        for k in self.panels:
             self.nav[k].set_active(k == key)
-        self.panels[key].pack(fill="both", expand=True)
-        self.panels[key].on_show()
+        panel = self.panels[key]
+        panel.tkraise()
+        # Draw the page right now. Tk on macOS otherwise may wait for the next mouse event
+        # before repainting, so the page looked empty until you clicked again.
+        self.update_idletasks()
+        panel.on_show()
 
     def refresh_mode(self):
         s = self.data.settings
